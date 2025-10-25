@@ -1,7 +1,5 @@
 # Mini Redis (v07)
 
-> Fork note: Forked and reformatted by **Priyanshu2750** — this fork will be pushed to https://github.com/Priyanshu2750/Custom-In-Memory-Storage
-
 Mini Redis is a compact, educational Redis-like server implemented in C++ that demonstrates core server concepts: non-blocking TCP I/O, an event loop using poll(), a length-prefixed binary protocol with pipelining, incremental parsing, and a simple in-memory key/value store (GET/SET/DEL).
 
 ---
@@ -128,12 +126,3 @@ Start the server, then the client in a separate terminal:
 - Add connection timeouts, quotas, and better input validation
 - Add unit and integration tests
 - Port to Windows (Winsock / IOCP) if needed
-
----
-
-If you'd like, I can also:
-
-- add a short CONTRIBUTING.md describing how you copied and will maintain this fork
-- create a small example showing a framed `set` and `get` message exchanged with the server
-
-(This README was reformatted to remove stray placeholder text and to provide clearer build/run instructions.)
