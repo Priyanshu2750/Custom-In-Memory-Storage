@@ -1,15 +1,16 @@
 # Mini Redis (v07)
 
-A compact, educational Redis-like server implemented in **C++**.  
-This version demonstrates core server concepts such as **non-blocking TCP I/O**, an **event loop with `poll()`**, a **length-prefixed binary protocol with pipelining**, incremental parsing, and a simple in-memory key/value store (`get`/`set`/`del`).
+> Fork note: Forked and reformatted by **Priyanshu2750** — this fork will be pushed to https://github.com/Priyanshu2750/Custom-In-Memory-Storage
+
+Mini Redis is a compact, educational Redis-like server implemented in C++ that demonstrates core server concepts: non-blocking TCP I/O, an event loop using poll(), a length-prefixed binary protocol with pipelining, incremental parsing, and a simple in-memory key/value store (GET/SET/DEL).
 
 ---
 
 ## 📂 Repository Layout
 
-- `07_server.cpp` — Full server implementation (single file)
-- `07_client.cpp` — Minimal client for sending framed commands
-- `README.md` — Project documentation
+- `07_server.cpp` — full server implementation (single file)
+- `07_client.cpp` — minimal client for sending framed commands
+- `README.md` — project documentation
 
 ---
 
@@ -30,18 +31,16 @@ This version demonstrates core server concepts such as **non-blocking TCP I/O**,
 
 ### Request (binary)
 
-- `4 bytes`: total body length (`uint32_t`, little-endian)
+- 4 bytes: total body length (`uint32_t`, little-endian)
 - Body:
-  - `4 bytes`: number of strings (`nstr`)
-    - For each string:
-      - `4 bytes`: length (`uint32_t`)
-      - `len` bytes: string data
+  - 4 bytes: number of strings (`nstr`)
+  - For each string:
+    - 4 bytes: length (`uint32_t`)
+    - `len` bytes: string data
 
-**Example request for `set k v`:**
+Example for the command `set k v` (frame layout):
 
 [ total_len ] [ nstr ] [ k_len ] [ k ] [ v_len ] [ v ]
-
-text
 
 ### Response (binary)
 
@@ -63,17 +62,21 @@ text
 
 ### Build
 
-g++ -o server 07_server.cpp
-g++ -o client 07_client.cpp
+Use g++ (C++11 or newer):
 
-text
+```bash
+g++ -std=c++11 -O2 -o server 07_server.cpp
+g++ -std=c++11 -O2 -o client 07_client.cpp
+```
 
 ### Run
 
+Start the server, then the client in a separate terminal:
+
+```bash
 ./server
 ./client
-
-text
+```
 
 ---
 
@@ -95,32 +98,42 @@ text
 - `try_one_request()` ensures full frame, parses via `parse_req()`
 - Supports **pipelining** (multiple requests queued)
 
-### Command Execution
+### Command execution
 
-- `get`, `set`, `del` on in-memory `std::map<string, string>`
-- Response built with `make_response()`
+- Supported commands: `set <key> <value>`, `get <key>`, `del <key>`
+- Storage: in-memory `std::map<std::string, std::string>`
+- Responses are constructed with the internal `make_response()` helper
 
-### Non-blocking Writes
+### Non-blocking writes
 
-- Write as much as possible, adjust flags if data pending
+- The server writes as much as the socket accepts and keeps remaining data in an outgoing buffer; connection flags are adjusted when data is pending.
 
 ---
 
-## 🚧 Limitations
+## Limitations
 
-- **POSIX-only** (use WSL for Windows)
+- POSIX-only (use WSL for Windows)
 - Single-threaded — limited concurrency
-- No persistence (data lost on restart)
-- Minimal input validation (guarded by `k_max_msg`)
-- Uses `std::map` — not optimized for high throughput
+- No persistence — data lost on restart
+- Minimal input validation (bounded by `k_max_msg`)
+- Uses `std::map` — not optimized for very high throughput
 
 ---
 
-## 🚀 Possible Improvements
+## Possible improvements
 
-- Switch from **poll()** → **epoll/kqueue** for better scaling
-- Add persistence (AOF or RDB snapshots)
-- Support TTLs, lists, sets, sorted sets
-- Add connection timeouts & quotas
-- Unit & integration testing
-- Windows port (Winsock/IOCP)
+- Replace `poll()` with `epoll`/`kqueue` for better scaling
+- Add persistence (AOF or RDB-style snapshots)
+- Support TTLs, data types (lists, sets) and more commands
+- Add connection timeouts, quotas, and better input validation
+- Add unit and integration tests
+- Port to Windows (Winsock / IOCP) if needed
+
+---
+
+If you'd like, I can also:
+
+- add a short CONTRIBUTING.md describing how you copied and will maintain this fork
+- create a small example showing a framed `set` and `get` message exchanged with the server
+
+(This README was reformatted to remove stray placeholder text and to provide clearer build/run instructions.)
